@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Script Generator - AI-Powered Video Scripts</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #ff0050;
+            --primary-dark: #e60048;
+            --secondary: #25f4ee;
+            --bg: #0a0a0a;
+            --surface: #161616;
+            --surface-hover: #1f1f1f;
+            --text: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border: #2a2a2a;
+            --success: #00d084;
+            --warning: #ffa500;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .usage-badge {
+            background: var(--surface-hover);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .usage-badge.premium {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 215, 0, 0.1) 100%);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            color: #ffd700;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(135deg, var(--text) 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Form Section */
+        .form-section {
+            padding: 1rem 0 2rem;
+        }
+
+        .form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 0, 80, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .tone-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .tone-option {
+            position: relative;
+        }
+
+        .tone-option input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .tone-label {
+            display: block;
+            padding: 1rem;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .tone-option input:checked + .tone-label {
+            border-color: var(--primary);
+            background: rgba(255, 0, 80, 0.1);
+        }
+
+        .tone-label:hover {
+            border-color: var(--primary-dark);
+        }
+
+        .tone-icon {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 0, 80, 0.3);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .generate-btn.loading {
+            pointer-events: none;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Results Section */
+        .results-section {
+            padding: 1rem 0 3rem;
+            display: none;
+        }
+
+        .results-section.visible {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .copy-all-btn {
+            padding: 0.5rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .copy-all-btn:hover {
+            background: var(--surface-hover);
+        }
+
+        .script-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .script-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .script-number {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .copy-btn {
+            padding: 0.375rem 0.75rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .script-content {
+            white-space: pre-wrap;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text);
+        }
+
+        /* Upgrade Banner */
+        .upgrade-banner {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 0, 80, 0.1) 100%);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        .upgrade-banner h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .upgrade-banner p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .upgrade-btn {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #ffd700 0%, #ffb700 100%);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upgrade-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        /* Pricing Section */
+        .pricing-section {
+            padding: 3rem 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .pricing-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .pricing-header h2 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-header p {
+            color: var(--text-secondary);
+        }
+
+        .pricing-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .pricing-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .pricing-card.featured {
+            border-color: var(--primary);
+            position: relative;
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .pricing-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 1rem 0;
+        }
+
+        .price span {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .features {
+            list-style: none;
+            text-align: left;
+            margin: 1.5rem 0;
+        }
+
+        .features li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .features li::before {
+            content: "✓";
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .pricing-btn {
+            width: 100%;
+            padding: 0.875rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .pricing-btn.free {
+            background: var(--surface-hover);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .pricing-btn.premium {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: var(--success);
+        }
+
+        .toast.error {
+            border-color: var(--primary);
+        }
+
+        /* Footer */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 2rem 0;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .hero h1 {
+                font-size: 1.75rem;
+            }
+
+            .tone-options {
+                grid-template-columns: 1fr;
+            }
+
+            .pricing-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .form-card {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .modal h3 {
+            margin-bottom: 1rem;
+        }
+
+        .modal p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .modal-btn.cancel {
+            background: var(--surface-hover);
+            color: var(--text);
+        }
+
+        .modal-btn.confirm {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🎬</div>
+                    <span>TikTok Script Gen</span>
+                </div>
+                <div class="usage-badge" id="usageBadge">
+                    <span id="usageText">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <h1>AI-Powered TikTok Scripts</h1>
+                <p>Generate viral-worthy video scripts in seconds. Just enter your topic and product.</p>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <div class="container">
+                <div class="form-card">
+                    <div class="form-group">
+                        <label for="topic">Video Topic *</label>
+                        <input type="text" id="topic" placeholder="e.g., Product review, Tutorial, Day in the life...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="product">Product/Brand Name *</label>
+                        <input type="text" id="product" placeholder="e.g., GlowSkincare, TechGadget Pro...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tone Style</label>
+                        <div class="tone-options">
+                            <div class="tone-option">
+                                <input type="radio" name="tone" id="tone-funny" value="funny">
+                                <label for="tone-funny" class="tone-label">
+                                    <span class="tone-icon">😂</span>
+                                    Funny
+                                </label>
+                            </div>
+                            <div class="tone-option">
+                                <input type="radio" name="tone" id="tone-professional" value="professional">
+                                <label for="tone-professional" class="tone-label">
+                                    <span class="tone-icon">💼</span>
+                                    Professional
+                                </label>
+                            </div>
+                            <div class="tone-option">
+                                <input type="radio" name="tone" id="tone-casual" value="casual" checked>
+                                <label for="tone-casual" class="tone-label">
+                                    <span class="tone-icon">☕</span>
+                                    Casual
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="generate-btn" id="generateBtn" onclick="generateScripts()">
+                        <span>Generate 3 Scripts</span>
+                    </button>
+                </div>
+
+                <div class="upgrade-banner" id="upgradeBanner" style="display: none;">
+                    <h3>🚀 Upgrade to Premium</h3>
+                    <p>You've used all your free generations today. Get unlimited scripts for $4.99/month.</p>
+                    <button class="upgrade-btn" onclick="upgradeToPremium()">Upgrade Now</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section" id="resultsSection">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Your TikTok Scripts</h2>
+                    <button class="copy-all-btn" onclick="copyAllScripts()">Copy All</button>
+                </div>
+                <div id="scriptsContainer"></div>
+            </div>
+        </section>
+
+        <section class="pricing-section" id="pricing">
+            <div class="container">
+                <div class="pricing-header">
+                    <h2>Simple Pricing</h2>
+                    <p>Choose the plan that works for you</p>
+                </div>
+                <div class="pricing-cards">
+                    <div class="pricing-card">
+                        <h3>Free</h3>
+                        <div class="price">$0<span>/month</span></div>
+                        <ul class="features">
+                            <li>3 scripts per day</li>
+                            <li>All tone options</li>
+                            <li>Basic script format</li>
+                            <li>Standard support</li>
+                        </ul>
+                        <button class="pricing-btn free" onclick="scrollToForm()">Get Started</button>
+                    </div>
+                    <div class="pricing-card featured">
+                        <span class="popular-badge">POPULAR</span>
+                        <h3>Premium</h3>
+                        <div class="price">$4.99<span>/month</span></div>
+                        <ul class="features">
+                            <li>Unlimited scripts</li>
+                            <li>All tone options</li>
+                            <li>Advanced script format</li>
+                            <li>Priority support</li>
+                            <li>Save script history</li>
+                        </ul>
+                        <button class="pricing-btn premium" onclick="upgradeToPremium()">Upgrade Now</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 TikTok Script Generator. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast">
+        <span id="toastMessage"></span>
+    </div>
+
+    <div class="modal-overlay" id="upgradeModal">
+        <div class="modal">
+            <h3>Upgrade to Premium</h3>
+            <p>Get unlimited TikTok script generations for just $4.99/month. Cancel anytime.</p>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" onclick="closeModal()">Maybe Later</button>
+                <button class="modal-btn confirm" onclick="processUpgrade()">Upgrade Now</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentScripts = '';
+        let isPremium = false;
+
+        // Check usage on load
+        document.addEventListener('DOMContentLoaded', checkUsage);
+
+        async function checkUsage() {
+            try {
+                const response = await fetch('/api/check-limit');
+                const data = await response.json();
+                updateUsageDisplay(data);
+            } catch (error) {
+                console.error('Error checking usage:', error);
+            }
+        }
+
+        function updateUsageDisplay(data) {
+            const badge = document.getElementById('usageBadge');
+            const text = document.getElementById('usageText');
+            
+            isPremium = data.is_premium;
+            
+            if (data.is_premium) {
+                badge.classList.add('premium');
+                text.textContent = '⭐ Premium';
+            } else {
+                badge.classList.remove('premium');
+                text.textContent = `${data.remaining} free left today`;
+            }
+        }
+
+        async function generateScripts() {
+            const topic = document.getElementById('topic').value.trim();
+            const product = document.getElementById('product').value.trim();
+            const tone = document.querySelector('input[name="tone"]:checked').value;
+            const btn = document.getElementById('generateBtn');
+
+            if (!topic || !product) {
+                showToast('Please fill in both topic and product fields', 'error');
+                return;
+            }
+
+            // Set loading state
+            btn.classList.add('loading');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div><span>Generating...</span>';
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic, product, tone })
+                });
+
+                const data = await response.json();
+
+                if (response.status === 429) {
+                    // Rate limit hit
+                    document.getElementById('upgradeBanner').style.display = 'block';
+                    showToast(data.message, 'error');
+                    updateUsageDisplay(data.limit_info);
+                } else if (data.success) {
+                    currentScripts = data.scripts;
+                    displayScripts(data.scripts);
+                    updateUsageDisplay(data.limit_info);
+                    showToast('Scripts generated successfully!', 'success');
+                    
+                    // Hide upgrade banner if they have remaining
+                    if (data.limit_info.remaining > 0) {
+                        document.getElementById('upgradeBanner').style.display = 'none';
+                    }
+                } else {
+                    showToast(data.message || 'Failed to generate scripts', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Network error. Please try again.', 'error');
+            } finally {
+                // Reset button
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                btn.innerHTML = '<span>Generate 3 Scripts</span>';
+            }
+        }
+
+        function displayScripts(scripts) {
+            const container = document.getElementById('scriptsContainer');
+            const resultsSection = document.getElementById('resultsSection');
+            
+            // Parse and format scripts
+            const scriptParts = scripts.split(/---\s*SCRIPT\s*\d+:?\s*/).filter(s => s.trim());
+            
+            let html = '';
+            scriptParts.forEach((script, index) => {
+                if (script.trim()) {
+                    html += `
+                        <div class="script-card">
+                            <div class="script-header">
+                                <span class="script-number">Script ${index + 1}</span>
+                                <button class="copy-btn" onclick="copyScript(${index})">Copy</button>
+                            </div>
+                            <div class="script-content" id="script-${index}">${escapeHtml(script.trim())}</div>
+                        </div>
+                    `;
+                }
+            });
+
+            container.innerHTML = html;
+            resultsSection.classList.add('visible');
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        async function copyScript(index) {
+            const scriptContent = document.getElementById(`script-${index}`).textContent;
+            try {
+                await navigator.clipboard.writeText(scriptContent);
+                showToast('Script copied to clipboard!', 'success');
+            } catch (err) {
+                showToast('Failed to copy', 'error');
+            }
+        }
+
+        async function copyAllScripts() {
+            try {
+                await navigator.clipboard.writeText(currentScripts);
+                showToast('All scripts copied!', 'success');
+            } catch (err) {
+                showToast('Failed to copy', 'error');
+            }
+        }
+
+        function upgradeToPremium() {
+            document.getElementById('upgradeModal').classList.add('visible');
+        }
+
+        function closeModal() {
+            document.getElementById('upgradeModal').classList.remove('visible');
+        }
+
+        async function processUpgrade() {
+            const btn = document.querySelector('#upgradeModal .modal-btn.confirm');
+            btn.textContent = 'Processing...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/create-checkout-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    closeModal();
+                    checkUsage();
+                    document.getElementById('upgradeBanner').style.display = 'none';
+                } else {
+                    showToast(data.message || 'Upgrade failed', 'error');
+                }
+            } catch (error) {
+                showToast('Payment processing error', 'error');
+            } finally {
+                btn.textContent = 'Upgrade Now';
+                btn.disabled = false;
+            }
+        }
+
+        function scrollToForm() {
+            document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Close modal on overlay click
+        document.getElementById('upgradeModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeModal();
+        });
+    </script>
+</body>
+</html>
